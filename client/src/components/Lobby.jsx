@@ -12,6 +12,8 @@ function Lobby({ onCreateGame, onJoinGame, onStartHotseat, error, setError, serv
   const [tempUrl, setTempUrl] = useState('');
   const [isExtended, setIsExtended] = useState(false);
   const [enableSpecialBuild, setEnableSpecialBuild] = useState(true);
+  const [mapType, setMapType] = useState('standard');
+  const [autoSetup, setAutoSetup] = useState(true);
   const [hotseatPlayers, setHotseatPlayers] = useState([{name: 'Player 1'}, {name: 'Player 2'}, {name: 'Player 3'}, {name: 'Player 4'}]);
 
   const updateHotseatPlayer = (index, value) => {
@@ -34,7 +36,7 @@ function Lobby({ onCreateGame, onJoinGame, onStartHotseat, error, setError, serv
     
     if (mode === 'create') {
       if (!playerName.trim()) return setError('Please enter your name');
-      onCreateGame(playerName.trim(), isExtended, enableSpecialBuild);
+      onCreateGame(playerName.trim(), isExtended, enableSpecialBuild, mapType, autoSetup);
     } else if (mode === 'join') {
       if (!playerName.trim()) return setError('Please enter your name');
       if (!gameCode.trim()) return setError('Please enter a game code');
@@ -45,7 +47,7 @@ function Lobby({ onCreateGame, onJoinGame, onStartHotseat, error, setError, serv
         return setError('All players must have a name');
       }
       // Pass the array of names up to App.jsx
-      onStartHotseat(hotseatPlayers.map(p => p.name.trim()), isExtended, enableSpecialBuild);
+      onStartHotseat(hotseatPlayers.map(p => p.name.trim()), isExtended, enableSpecialBuild, mapType, autoSetup);
     }
   };
 
@@ -202,6 +204,44 @@ function Lobby({ onCreateGame, onJoinGame, onStartHotseat, error, setError, serv
                     </label>
                   </div>
                 )}
+
+                <div className="form-group game-mode-group">
+                  <label>Map Type</label>
+                  <div className="game-mode-options">
+                    <button
+                      type="button"
+                      className={`mode-option ${mapType === 'standard' ? 'active' : ''}`}
+                      onClick={() => setMapType('standard')}
+                    >
+                      <span className="mode-icon">🗺️</span>
+                      <span className="mode-label">Standard</span>
+                      <span className="mode-desc">Beginner Setup</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`mode-option ${mapType === 'random' ? 'active' : ''}`}
+                      onClick={() => setMapType('random')}
+                    >
+                      <span className="mode-icon">🎲</span>
+                      <span className="mode-label">Random</span>
+                      <span className="mode-desc">Shuffled Map</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="form-group special-build-option">
+                  <label className="checkbox-label">
+                    <input
+                      type="checkbox"
+                      checked={autoSetup}
+                      onChange={(e) => setAutoSetup(e.target.checked)}
+                    />
+                    <span className="checkbox-text">
+                      <span className="checkbox-title">⚡ Quick Start (Auto-Setup)</span>
+                      <span className="checkbox-desc">Automatically place starting settlements and roads</span>
+                    </span>
+                  </label>
+                </div>
               </>
             )}
 

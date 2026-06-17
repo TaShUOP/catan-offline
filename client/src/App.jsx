@@ -220,9 +220,9 @@ function App() {
   // GAME ACTIONS
   // ============================================================================
   
-  const handleCreateGame = useCallback((playerName, isExtended = false, enableSpecialBuild = true) => {
+  const handleCreateGame = useCallback((playerName, isExtended = false, enableSpecialBuild = true, mapType = 'random', autoSetup = false) => {
     if (!socket) return;
-    socket.emit('createGame', { playerName, isExtended, enableSpecialBuild }, (response) => {
+    socket.emit('createGame', { playerName, isExtended, enableSpecialBuild, mapType, autoSetup }, (response) => {
       if (response.success) {
         setGameCode(response.gameCode);
         setPlayerId(response.playerId);
@@ -248,7 +248,7 @@ function App() {
     });
   }, [socket]);
 
-  const handleStartHotseat = useCallback(async (playerNames, isExtended, enableSpecialBuild) => {
+  const handleStartHotseat = useCallback(async (playerNames, isExtended, enableSpecialBuild, mapType = 'random', autoSetup = false) => {
     setIsHotseat(true);
     if (socket) socket.close(); // Close main socket
     
@@ -265,7 +265,7 @@ function App() {
     // Setup listeners on all sockets so we receive their unique perspectives
     sockets.forEach((s, idx) => setupSocketListeners(s, true, idx === 0));
     
-    sockets[0].emit('createGame', { playerName: playerNames[0], isExtended, enableSpecialBuild }, async (res) => {
+    sockets[0].emit('createGame', { playerName: playerNames[0], isExtended, enableSpecialBuild, mapType, autoSetup }, async (res) => {
       if (!res.success) return setError(res.error);
       
       const code = res.gameCode;
